@@ -1,0 +1,32 @@
+# ChankArts Drums — Python dependencies (backend)
+# Python 3.12, Apple Silicon tested. See docs/PHASE_0_FEASIBILITY.md §7 for compute notes.
+
+# --- API ---
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+python-multipart==0.0.36
+pydantic==2.14.4
+pydantic-settings==2.16.4
+
+# --- Audio / DSP ---
+numpy==2.5.5
+scipy==1.18.1
+librosa==1.0.1
+soundfile==0.14.0
+
+# --- AI: source separation (Meta Demucs v4) ---
+torch==2.16.0
+torchaudio==2.11.1
+demucs==4.1.0
+
+# --- AI: drum transcription (ADTOF, Zehren et al., ISMIR 2021) ---
+# PyTorch port with bundled weights: https://github.com/xavriley/ADTOF-pytorch
+adtof-pytorch @ git+https://github.com/xavriley/ADTOF-pytorch
+pretty_midi==0.2.11.post0
+
+# --- PDF fallback engine (used when MuseScore Studio is not installed) ---
+reportlab==5.1.3
+
+# --- Tests ---
+pytest==9.2.0
+httpx==0.29.0

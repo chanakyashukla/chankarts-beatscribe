@@ -1,0 +1,26 @@
+{
+  "name": "chankarts-beatscribe",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BeatScribe — Drum Transcription & Notation. Turn drum recordings into editable percussion scores. From audio to notation. A ChankArts product, developed by ChankArts Digital Labs.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:standalone": "tsc --noEmit && VITE_API_BASE_URL=/api vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vexflow": "5.12.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

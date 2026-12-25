@@ -1,0 +1,128 @@
+/* ==========================================================================
+   ChankArts Drums — design tokens
+   Themes are applied globally with CSS custom properties only.
+   Theme 1: standard       — dark charcoal-navy product UI
+   Theme 2: gold_on_black  — deep black with elegant gold typography
+
+   In BOTH themes the score "paper" panel stays light so engraved notation
+   remains black-on-paper and fully readable.
+   ========================================================================== */
+
+:root,
+[data-theme='standard'] {
+  /* surfaces */
+  --bg: #0a1122;
+  --bg-gradient: radial-gradient(1200px 600px at 85% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(1000px 520px at -10% 10%, rgba(34, 211, 238, 0.12), transparent 55%),
+    linear-gradient(180deg, #0a1122 0%, #0b1426 45%, #0a1122 100%);
+  --surface: #111b31;
+  --surface-2: #16233d;
+  --surface-3: #1d2c4b;
+  --surface-glass: rgba(22, 35, 61, 0.72);
+
+  /* borders */
+  --border: #253755;
+  --border-strong: #37527d;
+
+  /* text */
+  --text: #e9eef8;
+  --text-muted: #9fb2cc;
+  --text-faint: #6d82a3;
+
+  /* accents (used sparingly) */
+  --accent: #22d3ee;
+  --accent-strong: #0eb3d8;
+  --accent-2: #8b5cf6;
+  --accent-2-strong: #7c4ff0;
+  --accent-ink: #06222c;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --accent-2-soft: rgba(139, 92, 246, 0.16);
+
+  /* status */
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+
+  /* confidence / provenance markers */
+  --marker-subtle: #d97706;
+  --marker-prominent: #e11d48;
+  --marker-edited: #7c3aed;
+  --marker-selected: #0891b2;
+
+  /* score paper — always light, in every theme */
+  --paper: #fbf9f3;
+  --paper-ink: #12161c;
+  --paper-muted: #5c6470;
+  --paper-border: #d8d2c4;
+  --paper-highlight: rgba(34, 211, 238, 0.16);
+  --paper-loop: rgba(139, 92, 246, 0.14);
+
+  /* effects */
+  --shadow-sm: 0 1px 2px rgba(2, 8, 20, 0.35);
+  --shadow-md: 0 10px 30px rgba(2, 8, 20, 0.45);
+  --shadow-lg: 0 24px 60px rgba(2, 8, 20, 0.55);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* ChankArts product wordmarks use an elegant display serif (see the ChankArts brand guide). */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+
+  --transition: 160ms ease;
+}
+
+[data-theme='gold_on_black'] {
+  --bg: #070605;
+  --bg-gradient: radial-gradient(1100px 520px at 80% -10%, rgba(212, 175, 55, 0.12), transparent 60%),
+    linear-gradient(180deg, #070605 0%, #0c0a07 50%, #070605 100%);
+  --surface: #12100b;
+  --surface-2: #1a160f;
+  --surface-3: #241e12;
+  --surface-glass: rgba(26, 22, 15, 0.78);
+
+  --border: #3a3020;
+  --border-strong: #6b562b;
+
+  --text: #ecd9a6;
+  --text-muted: #b59c66;
+  --text-faint: #7c6942;
+
+  --accent: #d8b24a;
+  --accent-strong: #c19a2e;
+  --accent-2: #b98f2e;
+  --accent-2-strong: #a37c22;
+  --accent-ink: #14100a;
+  --accent-soft: rgba(216, 178, 74, 0.13);
+  --accent-2-soft: rgba(185, 143, 46, 0.15);
+
+  --success: #b7c86a;
+  --success-soft: rgba(183, 200, 106, 0.13);
+  --warning: #e0b453;
+  --warning-soft: rgba(224, 180, 83, 0.13);
+  --danger: #d98066;
+  --danger-soft: rgba(217, 128, 102, 0.13);
+
+  --marker-subtle: #b8860b;
+  --marker-prominent: #c0392b;
+  --marker-edited: #8e6bbf;
+  --marker-selected: #b8860b;
+
+  --paper: #fbf8ef;
+  --paper-ink: #15120a;
+  --paper-muted: #6b6152;
+  --paper-border: #ddd3bb;
+  --paper-highlight: rgba(212, 175, 55, 0.2);
+  --paper-loop: rgba(185, 143, 46, 0.18);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.7);
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}

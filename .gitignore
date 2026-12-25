@@ -1,0 +1,41 @@
+# ---- Python -------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# ---- Node ---------------------------------------------------------------
+node_modules/
+frontend/dist/
+dist/
+
+# ---- Private user audio & processing artefacts --------------------------
+# Uploaded recordings, separated stems and exported scores are user content.
+# They must never be published (Blueprint: do not publish private audio).
+storage/
+
+# ---- Generated test fixtures -------------------------------------------
+# Regenerated on demand by backend/tests/fixtures/generate_fixtures.py
+backend/tests/fixtures/audio/
+
+# ---- Model weights and caches ------------------------------------------
+*.pth
+*.safetensors
+*.onnx
+*.ckpt
+.cache/
+checkpoints/
+
+# ---- Local environment --------------------------------------------------
+.env
+.env.*
+*.local
+
+# ---- Editor / OS --------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

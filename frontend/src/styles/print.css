@@ -1,0 +1,64 @@
+/* ==========================================================================
+   ChankArts Drums — print styles for the score page
+   The printable PDF is the primary deliverable; the browser print path is the
+   documented fallback when no MuseScore PDF engine is available.
+   ========================================================================== */
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000;
+  }
+
+  .app-header,
+  .app-footer,
+  .app-nav,
+  .no-print,
+  .btn,
+  .transport,
+  .edit-panel,
+  .review-queue,
+  .score-hit,
+  .score-marker,
+  .score-add-cursor {
+    display: none !important;
+  }
+
+  .app-main {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .score-paper {
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .score-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 14px;
+  }
+
+  .legend-item {
+    border-color: #cccccc;
+    background: #ffffff;
+  }
+
+  .card,
+  .panel {
+    border: 1px solid #cccccc;
+    background: #ffffff;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="BeatScribe">
+  <!--
+    BeatScribe product mark — percussion notation, not a drum kit.
+    Rounded gold badge in the ChankArts product system (cf. ClefSteps mark):
+    a percussion staff carrying an x notehead and a filled notehead.
+    Master colour: ChankArts Gold #D4AF37, Ink Black #14100A.
+  -->
+  <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#d4af37" />
+  <g stroke="#14100a" stroke-width="1.7" stroke-linecap="round" opacity="0.5">
+    <line x1="10" y1="15" x2="38" y2="15" />
+    <line x1="10" y1="24" x2="38" y2="24" />
+    <line x1="10" y1="33" x2="38" y2="33" />
+  </g>
+  <!-- closed hi-hat style x notehead -->
+  <g stroke="#14100a" stroke-width="2.1" stroke-linecap="round">
+    <line x1="11.6" y1="12.4" x2="18.4" y2="17.6" />
+    <line x1="11.6" y1="17.6" x2="18.4" y2="12.4" />
+  </g>
+  <!-- snare / kick style filled noteheads -->
+  <g fill="#14100a">
+    <ellipse cx="24" cy="24" rx="4.4" ry="3.3" transform="rotate(-20 24 24)" />
+    <ellipse cx="33.5" cy="33" rx="4.4" ry="3.3" transform="rotate(-20 33.5 33)" />
+    <rect x="27.3" y="12.6" width="1.7" height="12.2" rx="0.8" />
+  </g>
+</svg>

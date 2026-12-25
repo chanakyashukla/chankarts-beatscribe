@@ -1,0 +1,22 @@
+{
+  "name": "BeatScribe — Drum Transcription & Notation",
+  "short_name": "BeatScribe",
+  "description": "Turn drum recordings into editable percussion scores. From audio to notation. A ChankArts product.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["music", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
