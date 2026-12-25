@@ -153,6 +153,8 @@ class DrumEvent(BaseModel):
                 "measure_number": self.measure_number,
                 "notation_position": self.notation_position,
                 "accent": self.accent,
+                "review_status": self.review_status.value,
+                "source": self.source.value,
             }
 
     @property

@@ -82,7 +82,7 @@ export function EventEditPanel({
         <span className={`badge ${item.source === 'human' ? 'badge-violet' : 'badge-accent'}`}>
           {item.source === 'human' ? 'Human edited' : 'AI output'}
         </span>
-        <span className="badge">{item.review_status.replace('_', ' ')}</span>
+        <span className="badge">{(item.review_status ?? 'auto').replace('_', ' ')}</span>
       </div>
 
       <p className="tiny muted" style={{ margin: 0 }}>
@@ -208,11 +208,11 @@ export function EventEditPanel({
             <dt>Instrument</dt>
             <dd>{INSTRUMENT_LABELS[event.ai_original.instrument_type]}</dd>
             <dt>Position</dt>
-            <dd>{event.ai_original.notation_position.toFixed(2)} quarter notes</dd>
+            <dd>{Number(event.ai_original.notation_position ?? 0).toFixed(2)} quarter notes</dd>
             <dt>Accent</dt>
             <dd>{event.ai_original.accent ? 'yes' : 'no'}</dd>
             <dt>Status</dt>
-            <dd>{event.ai_original.review_status.replace('_', ' ')}</dd>
+            <dd>{String(event.ai_original.review_status ?? 'auto').replace('_', ' ')}</dd>
           </dl>
         </div>
       ) : null}

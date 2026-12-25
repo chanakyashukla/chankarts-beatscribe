@@ -539,7 +539,7 @@ export function ScoreRenderer({
                     hit.item.instrument,
                   )}, ${hit.item.type} note${hit.item.dots > 0 ? ', dotted' : ''}, confidence ${Math.round(
                     hit.item.confidence * 100,
-                  )} percent, ${hit.item.source === 'human' ? 'human edited' : 'AI generated'}, status ${hit.item.review_status.replace('_', ' ')}`}
+                  )} percent, ${hit.item.source === 'human' ? 'human edited' : 'AI generated'}, status ${String(hit.item.review_status ?? 'auto').replace('_', ' ')}`}
                 />
               </div>
             );

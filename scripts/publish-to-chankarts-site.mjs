@@ -29,7 +29,7 @@
  * Commit and push the website repository to deploy.
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,8 +63,11 @@ const EXCLUDED_PATTERNS = [
 ];
 
 function run(command, label, cwd = appDir) {
-  console.log(`\n▸ ${label}\n  $ ${command}`);
-  execSync(command, { cwd, stdio: 'inherit' });
+  // Array form: `execFileSync` never re-parses the command through a shell, so paths
+  // containing spaces (for example ".../Default Project/...") cannot break the invocation.
+  const display = command.join(' ');
+  console.log(`\n▸ ${label}\n  $ ${display}`);
+  execFileSync(command[0], command.slice(1), { cwd, stdio: 'inherit' });
 }
 
 function fail(message) {
@@ -100,10 +103,10 @@ if (!existsSync(join(siteDir, 'index.html'))) {
 }
 
 // ---------------------------------------------------------------- 2. frontend checks
-run('npm run typecheck', 'TypeScript check');
+run(['npm', 'run', 'typecheck'], 'TypeScript check');
 
 if (hasScript('test') && !skipFrontendTests) {
-  run('npm test', 'Frontend test suite');
+  run(['npm', 'test'], 'Frontend test suite');
 } else if (!skipFrontendTests) {
   // Not a silent skip: the absence of a suite is reported loudly.
   console.log('\n▸ Frontend test suite\n  ⚠ NOTICE: no `test` script is defined in frontend/package.json.');
@@ -116,7 +119,7 @@ const backendDir = join(repoRoot, 'backend');
 if (skipBackendTests) {
   console.log('\n▸ Backend tests\n  ⚠ SKIPPED on request (--skip-backend-tests).');
 } else if (existsSync(venvPython) && existsSync(backendDir)) {
-  run(`${venvPython} -m pytest -q`, 'Backend unit + workflow tests', backendDir);
+  run([venvPython, '-m', 'pytest', '-q'], 'Backend unit + workflow tests', backendDir);
 } else {
   fail(
     'Backend test environment not found (expected .venv/bin/python). ' +
@@ -126,7 +129,7 @@ if (skipBackendTests) {
 }
 
 // ---------------------------------------------------------------- 4. production build
-run('npm run build', 'Production frontend build (no backend configured — honest preview)');
+run(['npm', 'run', 'build'], 'Production frontend build (no backend configured — honest preview)');
 
 const distDir = join(appDir, 'dist');
 if (!existsSync(join(distDir, 'index.html'))) fail('Build produced no dist/index.html.');

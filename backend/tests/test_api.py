@@ -205,6 +205,10 @@ def test_full_workflow_to_pdf(client, drum_wav, stubbed_pipeline):
     edited = resp.json()
     assert edited["source"] == "human"
     assert edited["ai_original"] is not None, "the AI original must be preserved"
+    # Regression: the score editor renders the AI original's status. A snapshot missing it
+    # crashes the UI when a human-edited hit is selected.
+    assert "review_status" in edited["ai_original"], edited["ai_original"]
+    assert "source" in edited["ai_original"], edited["ai_original"]
 
     reverted = client.post(f"/api/projects/{pid}/events/{target['event_id']}/revert").json()
     assert reverted["source"] == "ai"
