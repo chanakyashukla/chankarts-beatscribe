@@ -11,13 +11,20 @@ import { ScoreReviewPage } from './pages/ScoreReviewPage';
 import { SeparationReviewPage } from './pages/SeparationReviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TranscriptionPage } from './pages/TranscriptionPage';
+import { WelcomePage } from './pages/WelcomePage';
 
 export default function App() {
   const { route } = useHashRoute();
 
+  // The welcome screen is the product's front door and stands alone: it carries
+  // its own brand chrome and is not part of the application workspace.
+  if (route.name === 'welcome') {
+    return <WelcomePage />;
+  }
+
   let page: ReactNode;
   switch (route.name) {
-    case 'home':
+    case 'workspace':
       page = <HomePage />;
       break;
     case 'projects':
@@ -82,8 +89,8 @@ function NotFound() {
       </div>
       <h3>Page not found</h3>
       <p className="muted">That route does not exist in BeatScribe.</p>
-      <a className="btn btn-primary" href={routeTo('home')}>
-        Back to home
+      <a className="btn btn-primary" href={routeTo('workspace')}>
+        Back to the workspace
       </a>
     </div>
   );

@@ -21,7 +21,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   const { theme, setTheme } = useTheme();
 
   const navItems: { label: string; href: string; match: string[] }[] = [
-    { label: 'Home', href: routeTo('home'), match: ['home'] },
+    { label: 'Home', href: routeTo('workspace'), match: ['workspace'] },
     { label: 'Projects', href: routeTo('projects'), match: ['projects'] },
     { label: 'New Project', href: routeTo('new'), match: ['new'] },
     { label: 'Settings', href: routeTo('settings'), match: ['settings'] },
@@ -31,7 +31,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   return (
     <div className="app-shell">
       <header className="app-header">
-        <a className="brand" href={routeTo('home')} aria-label="BeatScribe home">
+        <a className="brand" href={routeTo('workspace')} aria-label="BeatScribe workspace home">
           <span className="brand-mark">ChankArts</span>
           <span className="brand-name">
             Beat<span className="accent">Scribe</span>
@@ -95,6 +95,8 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           <span>© 2026 Chanakya Shukla</span>
         </div>
         <div className="footer-links">
+          <a href={routeTo('welcome')}>Back to Welcome</a>
+          <span aria-hidden="true"> · </span>
           <a href="https://chankarts.com/" target="_blank" rel="noopener noreferrer">
             chankarts.com
           </a>

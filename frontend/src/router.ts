@@ -2,7 +2,9 @@
  * Tiny hash-based router — no router library.
  *
  * Routes:
- *   #/                              Home
+ *   #/                              Welcome — the product entry screen
+ *   #/welcome                       Welcome (explicit "Back to Welcome" target)
+ *   #/workspace                     Workspace home (the existing application)
  *   #/projects                      Projects
  *   #/new                           New project
  *   #/project/:pid/separation       Stage 2 — Separation review (Human Gate 1)
@@ -11,12 +13,16 @@
  *   #/project/:pid/export           Stage 6 — Export
  *   #/settings                      Settings
  *   #/about                         About BeatScribe
+ *
+ * The workspace is reached from the welcome screen with "OPEN BEATSCRIBE", or
+ * directly by URL — deep links and refresh keep working unchanged.
  */
 
 import { useCallback, useEffect, useState } from 'react';
 
 export type RouteName =
-  | 'home'
+  | 'welcome'
+  | 'workspace'
   | 'projects'
   | 'new'
   | 'separation'
@@ -35,10 +41,14 @@ export interface Route {
 export function parseHash(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '');
   const parts = clean.split('/').filter((p) => p.length > 0);
-  if (parts.length === 0) return { name: 'home', projectId: null };
+  if (parts.length === 0) return { name: 'welcome', projectId: null };
 
   const [head, second, third] = parts;
   switch (head) {
+    case 'welcome':
+      return { name: 'welcome', projectId: null };
+    case 'workspace':
+      return { name: 'workspace', projectId: null };
     case 'projects':
       return { name: 'projects', projectId: null };
     case 'new':
@@ -72,8 +82,10 @@ export function navigate(path: string): void {
 
 export function routeTo(name: RouteName, projectId?: string): string {
   switch (name) {
-    case 'home':
+    case 'welcome':
       return '#/';
+    case 'workspace':
+      return '#/workspace';
     case 'projects':
       return '#/projects';
     case 'new':
