@@ -40,7 +40,13 @@ export function useAsync<T>(
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof ApiError ? err : new ApiError(500, String(err), 'CLIENT_ERROR'));
+          // The API layer always throws ApiError. Anything else is an unexpected
+          // client-side fault — surface its message, never a raw stringified object.
+          setError(
+            err instanceof ApiError
+              ? err
+              : new ApiError(500, err instanceof Error ? err.message : String(err), 'CLIENT_ERROR'),
+          );
           setLoading(false);
         }
       });

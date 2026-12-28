@@ -119,6 +119,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, BACKEND_UNREACHABLE_DETAIL, 'BACKEND_UNREACHABLE');
   }
 
+  if (res.status === 204) return undefined as T;
+
+  // Anything that is not JSON did not come from the BeatScribe API. A static host
+  // answers unknown paths with its own HTML page (SPA fallback) and often returns
+  // HTTP 200, so `res.ok` is true and parsing would throw a raw JSON syntax error
+  // at the user. Treat it as "no backend reachable" instead — this runs before the
+  // status handling so an HTML error page is reported the same way.
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!/json/i.test(contentType)) {
+    throw new ApiError(0, BACKEND_UNREACHABLE_DETAIL, 'BACKEND_UNREACHABLE');
+  }
+
   if (!res.ok) {
     let detail = `The request failed (HTTP ${res.status}).`;
     let code = 'UNKNOWN_ERROR';
@@ -132,10 +144,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, detail, code);
   }
 
-  if (res.status === 204) return undefined as T;
   const text = await res.text();
   if (!text) return undefined as T;
-  return JSON.parse(text) as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError(0, BACKEND_UNREACHABLE_DETAIL, 'BACKEND_UNREACHABLE');
+  }
 }
 
 function jsonInit(method: string, body: unknown): RequestInit {
@@ -161,6 +176,11 @@ export function uploadAudio(
         return;
       }
       if (xhr.status >= 200 && xhr.status < 300) {
+        const responseType = xhr.getResponseHeader('content-type') ?? '';
+        if (!/json/i.test(responseType)) {
+          reject(new ApiError(0, BACKEND_UNREACHABLE_DETAIL, 'BACKEND_UNREACHABLE'));
+          return;
+        }
         try {
           resolve(JSON.parse(xhr.responseText) as AudioMeta);
         } catch {
