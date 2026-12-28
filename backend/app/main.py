@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -24,13 +24,29 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",
-                   "http://localhost:4173", "http://127.0.0.1:4173"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["Content-Range", "Accept-Ranges", "X-Error-Code"],
 )
+
+
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    """Optional shared-key protection for a public deployment (see Settings.api_key).
+
+    Disabled unless `CHANKARTS_API_KEY` is set, so local use is unaffected.
+    """
+    if settings.api_key and request.url.path.startswith("/api/"):
+        if request.url.path != "/api/health":
+            provided = request.headers.get("x-beatscribe-key", "")
+            if provided != settings.api_key:
+                return JSONResponse(
+                    {"detail": "Invalid or missing API key.", "code": "UNAUTHORIZED"},
+                    status_code=401,
+                )
+    return await call_next(request)
 
 app.include_router(router)
 

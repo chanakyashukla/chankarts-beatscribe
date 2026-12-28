@@ -11,13 +11,15 @@ Usage:
 """
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
 
 import httpx
 
-BASE = "http://127.0.0.1:8000"
+BASE = os.environ.get("BEATSCRIBE_API_BASE", "http://127.0.0.1:8000")
+API_KEY = os.environ.get("BEATSCRIBE_API_KEY", "")
 ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURE = ROOT / "backend" / "tests" / "fixtures" / "audio"
 
@@ -43,7 +45,8 @@ def main() -> int:
         print("Fixtures missing — run: .venv/bin/python -m backend.tests.fixtures.generate_fixtures")
         return 1
 
-    with httpx.Client(base_url=BASE, timeout=120.0) as client:
+    with httpx.Client(base_url=BASE, timeout=120.0,
+                      headers={"X-BeatScribe-Key": API_KEY} if API_KEY else {}) as client:
         print("1. Create project")
         pid = client.post("/api/projects",
                           json={"title": "Acceptance Song", "artist": "ChankArts QA"}).json()["project_id"]

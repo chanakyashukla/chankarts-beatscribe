@@ -1,5 +1,10 @@
 # ChankArts Drums — Python dependencies (backend)
 # Python 3.12, Apple Silicon tested. See docs/PHASE_0_FEASIBILITY.md §7 for compute notes.
+#
+# CPU-only PyTorch wheels are preferred so a Linux server deployment (Render) does
+# not pull the multi-GB CUDA build. PyTorch's own index is used as an extra source;
+# PyPI remains the fallback, so local macOS installs are unaffected.
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 # --- API ---
 fastapi==0.168.3

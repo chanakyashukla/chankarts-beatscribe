@@ -21,6 +21,24 @@ class Settings(BaseSettings):
 
     storage_dir: Path = Path(os.environ.get("CHANKARTS_STORAGE_DIR", PROJECT_ROOT / "storage"))
 
+    # --- API access -----------------------------------------------------------
+    # Browser origins allowed to call the API. The ChankArts production origins are
+    # included so a hosted backend works with https://chankarts.com/beatscribe/.
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "https://chankarts.com",
+        "https://www.chankarts.com",
+    ]
+
+    # Optional shared key. When set, every /api request (except /api/health) must
+    # carry it in the `X-BeatScribe-Key` header. Left empty the API is open — which
+    # is right for local use. A public deployment runs Demucs at real CPU cost, so
+    # setting this avoids paying for strangers' transcriptions.
+    api_key: str = ""
+
     # --- Upload limits (Blueprint §3) ---
     max_upload_mb: int = 250
     max_duration_minutes: int = 15

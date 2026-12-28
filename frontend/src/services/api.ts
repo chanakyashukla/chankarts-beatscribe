@@ -53,6 +53,14 @@ import type {
 const RAW_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
 const BASE = RAW_BASE ? RAW_BASE.replace(/\/+$/, '') : '/api';
 
+/** Optional shared key sent with every request when the backend requires one. */
+const API_KEY = (import.meta.env.VITE_API_KEY ?? '').trim();
+
+const JSON_HEADERS = (): Record<string, string> => ({
+  Accept: 'application/json',
+  ...(API_KEY ? { 'X-BeatScribe-Key': API_KEY } : {}),
+});
+
 export type BackendMode = 'configured' | 'dev-proxy' | 'unconfigured';
 
 export const BACKEND_MODE: BackendMode = RAW_BASE
@@ -106,7 +114,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${BASE}${path}`, {
       ...init,
       headers: {
-        Accept: 'application/json',
+        ...JSON_HEADERS(),
         ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
         ...(init?.headers ?? {}),
       },
@@ -167,6 +175,7 @@ export function uploadAudio(
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${BASE}/projects/${projectId}/audio`);
     xhr.setRequestHeader('Accept', 'application/json');
+    if (API_KEY) xhr.setRequestHeader('X-BeatScribe-Key', API_KEY);
     xhr.upload.onprogress = (e) => {
       if (onProgress && e.lengthComputable) onProgress(e.loaded / e.total);
     };

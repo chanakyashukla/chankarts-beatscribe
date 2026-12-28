@@ -1,0 +1,56 @@
+# Render Blueprint — BeatScribe processing backend.
+#
+#   FastAPI + Demucs v4 (source separation) + ADTOF (drum transcription)
+#
+# Deploying this is the step that turns https://chankarts.com/beatscribe/ from a
+# static interface into a working product. See docs/DEPLOYMENT.md.
+#
+# Sizing note: a real Demucs run peaks at ~1.77 GB RSS (measured). The `flex`
+# plan provides up to 1 CPU / 4 GB and is billed for active usage, so it fits
+# without paying for a permanently oversized instance. The 512 MB tiers will
+# not run the separation model.
+
+services:
+  - type: web
+    name: beatscribe-api
+    runtime: python
+    plan: flex
+    rootDir: .
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: beatscribe-storage
+      mountPath: /opt/render/project/storage
+      sizeGB: 5
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+      # Uploaded recordings, separated stems and exported PDFs live on the
+      # persistent disk so they survive redeploys.
+      - key: CHANKARTS_STORAGE_DIR
+        value: /opt/render/project/storage
+
+      # Model weights are cached on the same disk so Demucs/ADTOF are not
+      # re-downloaded after every restart (Demucs pulls ~160 MB–1.7 GB).
+      - key: TORCH_HOME
+        value: /opt/render/project/storage/.cache/torch
+      - key: HF_HOME
+        value: /opt/render/project/storage/.cache/huggingface
+
+      # CPU-only inference: Render instances have no GPU.
+      - key: CHANKARTS_SEPARATION_DEVICE
+        value: cpu
+      - key: CHANKARTS_TRANSCRIPTION_DEVICE
+        value: cpu
+
+      # Optional API key. Uncomment and set it (and VITE_API_KEY on the
+      # frontend build) to stop strangers using your CPU budget. A public
+      # Demucs endpoint will otherwise be used by anyone who finds it.
+      # - key: CHANKARTS_API_KEY
+      #   sync: false
