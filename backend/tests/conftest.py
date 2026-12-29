@@ -11,6 +11,9 @@ sys.path.insert(0, str(BACKEND))
 
 _TMP = Path(tempfile.mkdtemp(prefix="chankarts_test_storage_"))
 os.environ["CHANKARTS_STORAGE_DIR"] = str(_TMP)
+# Existing workflow tests make many requests; keep abuse controls off so they stay
+# deterministic. tests/test_rate_limit.py turns them back on deliberately.
+os.environ["CHANKARTS_RATE_LIMIT_ENABLED"] = "false"
 
 import pytest  # noqa: E402
 

@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from .api.routes import router
 from .config import settings
+from .core.rate_limit import RateLimiter, RateLimitExceeded, bucket_for, client_key
 
 app = FastAPI(
     title="BeatScribe — Drum Transcription & Notation",
@@ -28,24 +29,52 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Range", "Accept-Ranges", "X-Error-Code"],
+    expose_headers=["Content-Range", "Accept-Ranges", "X-Error-Code", "Retry-After"],
 )
+
+rate_limiter = RateLimiter(settings.rate_limit_state_path, enabled=settings.rate_limit_enabled)
+
+_LIMITS = {
+    "general": (settings.rate_limit_general_per_minute, 60),
+    "job": (settings.rate_limit_job_per_minute, 60),
+    "upload": (settings.rate_limit_uploads_per_hour, 3600),
+    "separation": (settings.rate_limit_separations_per_hour, 3600),
+    "transcription": (settings.rate_limit_transcriptions_per_hour, 3600),
+    "export": (settings.rate_limit_exports_per_hour, 3600),
+}
 
 
 @app.middleware("http")
-async def require_api_key(request: Request, call_next):
-    """Optional shared-key protection for a public deployment (see Settings.api_key).
+async def protect_api(request: Request, call_next):
+    """Public-deployment protection: optional shared key + server-side rate limits.
 
-    Disabled unless `CHANKARTS_API_KEY` is set, so local use is unaffected.
+    Both are no-ops unless configured, so local development is unaffected.
+    `/api/health` is always exempt so Render's health check keeps working.
     """
-    if settings.api_key and request.url.path.startswith("/api/"):
-        if request.url.path != "/api/health":
-            provided = request.headers.get("x-beatscribe-key", "")
-            if provided != settings.api_key:
-                return JSONResponse(
-                    {"detail": "Invalid or missing API key.", "code": "UNAUTHORIZED"},
-                    status_code=401,
-                )
+    path = request.url.path
+    if not path.startswith("/api/") or path == "/api/health":
+        return await call_next(request)
+
+    if settings.api_key:
+        provided = request.headers.get("x-beatscribe-key", "")
+        if provided != settings.api_key:
+            return JSONResponse(
+                {"detail": "Invalid or missing API key.", "code": "UNAUTHORIZED"},
+                status_code=401,
+            )
+
+    if rate_limiter.enabled:
+        bucket = bucket_for(request.method, path)
+        limit, window = _LIMITS.get(bucket, _LIMITS["general"])
+        try:
+            rate_limiter.hit(client_key(request), bucket, limit, window)
+        except RateLimitExceeded as exc:
+            return JSONResponse(
+                {"detail": str(exc), "code": "RATE_LIMITED"},
+                status_code=429,
+                headers={"Retry-After": str(exc.retry_after)},
+            )
+
     return await call_next(request)
 
 app.include_router(router)

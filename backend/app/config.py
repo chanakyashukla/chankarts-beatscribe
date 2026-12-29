@@ -39,6 +39,24 @@ class Settings(BaseSettings):
     # setting this avoids paying for strangers' transcriptions.
     api_key: str = ""
 
+    # --- Abuse controls (public deployment) -----------------------------------
+    # Server-side, per client, per action class. Counters are persisted under
+    # storage_dir so a restart cannot reset a quota. Local development can turn
+    # these off with CHANKARTS_RATE_LIMIT_ENABLED=false.
+    #
+    # Note on cost: Render bills a Web Service a fixed monthly amount regardless of
+    # usage, so the real abuse risk is availability and bandwidth overage rather
+    # than a runaway compute bill. These limits therefore protect responsiveness.
+    # They are deliberately generous enough for real study/teaching use and are all
+    # configurable by environment variable.
+    rate_limit_enabled: bool = True
+    rate_limit_general_per_minute: int = 180
+    rate_limit_job_per_minute: int = 600
+    rate_limit_uploads_per_hour: int = 12
+    rate_limit_separations_per_hour: int = 6
+    rate_limit_transcriptions_per_hour: int = 30
+    rate_limit_exports_per_hour: int = 30
+
     # --- Upload limits (Blueprint §3) ---
     max_upload_mb: int = 250
     max_duration_minutes: int = 15
@@ -63,6 +81,10 @@ class Settings(BaseSettings):
     @property
     def projects_dir(self) -> Path:
         return self.storage_dir / "projects"
+
+    @property
+    def rate_limit_state_path(self) -> Path:
+        return self.storage_dir / "rate_limits.json"
 
 
 settings = Settings()

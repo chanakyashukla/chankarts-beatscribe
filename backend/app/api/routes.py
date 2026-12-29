@@ -184,7 +184,7 @@ async def upload_audio(pid: str, file: UploadFile = File(...)) -> dict:
         meta = validate_upload(dest, safe_name)
     except AudioValidationError as exc:
         dest.unlink(missing_ok=True)
-        raise _err(400, str(exc), "INVALID_AUDIO") from exc
+        raise _err(exc.status_code, str(exc), exc.code) from exc
 
     audio = {
         "filename": safe_name,

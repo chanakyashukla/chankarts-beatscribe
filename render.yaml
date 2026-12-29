@@ -12,10 +12,20 @@ services:
     plan: 2c-4g
     region: singapore
     rootDir: .
-    buildCommand: pip install -r requirements.txt
+    # PyPI's torch 2.16.0 Linux wheel is 547 MB and pulls cuda-toolkit, nvidia-cublas,
+    # nvidia-cudnn-cu13, triton and friends — several GB. Relying on `--extra-index-url`
+    # alone works today only because pip happens to prefer the `+cpu` local version,
+    # which pip explicitly does not guarantee across versions. Installing torch and
+    # torchaudio explicitly from PyTorch's CPU index makes the build deterministic
+    # and CPU-only regardless of pip's index-preference behaviour.
+    buildCommand: |
+      set -e
+      pip install --upgrade pip
+      pip install torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      pip install -r requirements.txt
     startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     disk:
       name: beatscribe-storage
       mountPath: /opt/render/project/storage

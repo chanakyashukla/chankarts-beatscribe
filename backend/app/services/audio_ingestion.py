@@ -17,6 +17,11 @@ from ..config import settings
 class AudioValidationError(Exception):
     """Raised when an upload cannot be accepted. The message is shown to the user verbatim."""
 
+    def __init__(self, message: str, code: str = "INVALID_AUDIO", status_code: int = 400) -> None:
+        self.code = code
+        self.status_code = status_code
+        super().__init__(message)
+
 
 @dataclass
 class AudioBuffer:
@@ -57,7 +62,9 @@ def validate_upload(path: Path, original_name: str) -> dict:
     if size_bytes > settings.max_upload_mb * 1024 * 1024:
         raise AudioValidationError(
             f"File is {size_bytes / 1024 / 1024:.1f} MB which exceeds the "
-            f"{settings.max_upload_mb} MB limit."
+            f"{settings.max_upload_mb} MB limit.",
+            code="AUDIO_TOO_LARGE",
+            status_code=413,
         )
 
     info = probe(path)
