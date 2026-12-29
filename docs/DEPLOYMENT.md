@@ -1,10 +1,8 @@
 # Deploying the BeatScribe backend
 
-`https://chankarts.com/beatscribe/` ships as a static interface. Separation and
-transcription run in the Python backend, which static hosting cannot execute. This
-document deploys that backend so the product works online end to end.
+https://chankarts.com/beatscribe/ ships as a static interface. Separation and transcription run in the Python backend, which static hosting cannot execute. This document deploys that backend so the product works online end to end.
 
-**Render is the recommended host** (`render.yaml` is ready at the repository root).
+Render is the recommended host (render.yaml is ready at the repository root).
 
 ---
 
@@ -12,20 +10,18 @@ document deploys that backend so the product works online end to end.
 
 | Piece | Detail |
 |---|---|
-| Service | `beatscribe-api` — FastAPI (`app.main:app`) |
-| Models | Demucs v4 (`htdemucs`) for separation, ADTOF CRNN for transcription |
-| Instance | **flex** — up to 1 CPU / 4 GB, billed for active usage |
-| Disk | 5 GB persistent volume at `/opt/render/project/storage` ($0.25/GB/mo) |
-| Health check | `GET /api/health` |
+| Service | beatscribe-api — FastAPI (app.main:app) |
+| Models | Demucs v4 (htdemucs) for separation, ADTOF CRNN for transcription |
+| Instance | 2c-4g — 2 CPUs / 4 GB RAM, $85/month |
+| Region | Singapore — closer to users in India |
+| Disk | 5 GB persistent volume at /opt/render/project/storage ($1.25/month) |
+| Health check | GET /api/health |
 
-**Why that instance size.** A real Demucs run peaks at **1.77 GB RSS** (measured with
-`/usr/bin/time -l` on a separation run). The 512 MB tiers (Free, Starter) will not run
-the model. `flex` gives up to 4 GB and only bills for active usage
-($0.20/CPU-hour + $0.05/GB-hour).
+**Why this instance size.** A real Demucs run peaks at **1.77 GB RSS** (measured with /usr/bin/time -l on a separation run). A 2 GB service leaves too little room for the Python runtime, audio buffers, model inference and API overhead. The 4 GB 2c-4g web-service plan provides safer headroom.
 
-**Expect slow separations.** Render instances have no GPU, so Demucs runs on CPU at
-roughly real time to 1.5× real time — a 4-minute song takes several minutes. Jobs are
-asynchronous with progress reporting, so the UI stays responsive.
+**Current estimated fixed cost:** $86.25/month ($85 web service + $1.25 5 GB disk), before applicable taxes or any account-specific charges. Render's current Web Service compute plans do not include the flex Workflow plan; flex is a Workflow compute plan, not a Web Service plan. Do not use plan: flex for this service.
+
+**Expect CPU-bound separations.** Render instances have no GPU. Demucs runs on CPU; actual processing time depends on the recording, model and CPU load. Jobs are asynchronous with progress reporting, so the UI stays responsive.
 
 ---
 
@@ -33,19 +29,12 @@ asynchronous with progress reporting, so the UI stays responsive.
 
 ### 1. Create the service
 
-Either **(a) Blueprint**, no API key needed:
-
-1. <https://dashboard.render.com> → **New** → **Blueprint**
-2. Connect `chanakyashukla/chankarts-beatscribe`
-3. Render reads `render.yaml` and provisions the service + disk
-4. Wait for the first build (PyTorch is a large install — several minutes)
-
-or **(b) API key**, scriptable:
-
-```bash
-export RENDER_API_KEY=rnd_...   # https://dashboard.render.com/account/api-keys
-# Then create a Web Service pointing at the repo with the settings in render.yaml.
-```
+1. Open https://dashboard.render.com → New → Blueprint.
+2. Connect chanakyashukla/chankarts-beatscribe.
+3. Render reads render.yaml and provisions the service + disk.
+4. Confirm service plan 2c-4g, region Singapore, and disk size 5 GB.
+5. Review the estimated charge, then apply the Blueprint.
+6. Wait for the first build (PyTorch is a large install; the initial model download can also take time).
 
 ### 2. Wait for the service to be live
 
@@ -54,9 +43,11 @@ curl https://beatscribe-api.onrender.com/api/health
 # {"status":"ok","app":"BeatScribe","version":"1.0.0"}
 ```
 
-Note the exact service URL Render assigns.
+Use the exact service URL Render assigns; do not assume the default hostname if Render displays a different one.
 
 ### 3. Point the frontend at it
+
+Only after the health check returns the expected JSON and the remote acceptance run passes, build the frontend with the actual backend URL:
 
 ```bash
 cd frontend
@@ -65,47 +56,44 @@ node ../scripts/publish-to-chankarts-site.mjs --skip-backend-tests
 cd ../../chankarts-site && git add beatscribe && git commit -m "Point BeatScribe at the live backend" && git push
 ```
 
-Cloudflare Pages deploys `https://chankarts.com/beatscribe/` automatically.
+Cloudflare Pages deploys https://chankarts.com/beatscribe/ automatically.
 
-> `VITE_API_BASE_URL` must include the `/api` suffix. With it set, the interface stops
-> showing "Backend not running" and the full workflow becomes available.
+VITE_API_BASE_URL must include the /api suffix. With it set, the interface treats the backend as configured. This must only be done after the backend is live and verified.
 
 ### 4. Verify end to end
-
-Run the acceptance journey against the deployed backend:
 
 ```bash
 BEATSCRIBE_API_BASE=https://beatscribe-api.onrender.com .venv/bin/python backend/scripts/acceptance_run.py
 ```
 
-It exercises upload → real Demucs separation → the human approval gate (must return
-403 before approval) → real ADTOF transcription → score → human edit → PDF export.
+It exercises upload → real Demucs separation → the human approval gate (must return 403 before approval) → real ADTOF transcription → score → human edit → PDF export.
 
 ---
 
-## Hardening a public deployment
+## Public API safety
 
-The service runs a real CPU-bound model. Without protection, anyone who finds the URL
-can spend your compute budget.
+The service runs a real CPU-bound model. An unrestricted public endpoint can be used by anyone who discovers its URL and may incur compute costs.
 
-1. **Shared API key** — set `CHANKARTS_API_KEY` in Render and rebuild the frontend with
-   `VITE_API_KEY=<same value>`. Requests without the `X-BeatScribe-Key` header are
-   rejected with `401`. `/api/health` stays open for the health check.
-2. **CORS** — already limited to `chankarts.com`, `www.chankarts.com` and localhost
-   dev servers (`CHANKARTS_CORS_ORIGINS` overrides).
-3. **Storage** — uploads live on the persistent disk. Deleting a project deletes its
-   assets. There is no auth model yet (release 1 is anonymous by design), so treat the
-   deployment as semi-private until accounts exist.
+- The optional CHANKARTS_API_KEY middleware checks an X-BeatScribe-Key header.
+- **Important:** if the matching VITE_API_KEY is embedded in a public browser bundle, visitors can extract it. It is not a secret and must not be treated as reliable protection against abuse.
+- CORS limits which browser origins can read responses; it is not authentication and does not block direct HTTP clients.
+- Before unrestricted public use, add real server-side rate limits/quotas and an appropriate authentication or abuse-control mechanism. Keep the API-key middleware only as an additional layer, not the sole safeguard.
+- /api/health remains open for Render's health check.
+
+Uploads live on the persistent disk. Deleting a project deletes its assets. There is no user account model yet, so treat the first deployment as a controlled beta until server-side abuse controls are implemented.
 
 ---
 
-## Costs (at time of writing)
+## Costs (current published Render pricing)
 
 | Item | Cost |
-|---|---|
-| `flex` instance | $0.20/CPU-hour + $0.05/GB-hour, active usage only |
+|---|---:|
+| 2c-4g Web Service | $85/month |
 | 5 GB persistent disk | $1.25/month |
-| Model weights download | free, once, then cached on the disk |
+| **Estimated fixed total** | **$86.25/month** |
+| Model weights download | No separate Render storage fee beyond the disk, once cached |
+
+Prices may change; confirm the estimate in the Render Dashboard before applying.
 
 ---
 
